@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+    <meta charset="UTF--8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisi di Mercato Turistico: Olbia 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with Mediterranean Blue -->
+    <!-- Application Structure Plan: A top-down dashboard for investors. Starts with KPIs, then drills down into thematic, interactive sections (Market, Supply, Pricing, Trends). This is better than a linear report as it allows investors to quickly access the data they care about most (e.g., pricing for a specific property type) and then explore the context. The flow is designed to guide from general market understanding to specific, actionable investment strategy. -->
+    <!-- Visualization & Content Choices: Monthly arrivals -> Bar Chart for clear seasonal comparison. Tourist origins -> Doughnut Chart for easy proportion visualization. Pricing/Occupancy -> Interactive cards updated by JS buttons for direct comparison by property type, which is a key investor task. Opportunity Calendar -> Visual timeline for quick reference. Strategic advice -> Icon-driven cards for scannable, memorable takeaways. All choices prioritize clarity and direct relevance to the investor's decision-making process. Using Chart.js for all charts. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #F8F7F4;
+            color: #333;
+        }
+        .metric-card {
+            background-color: #FFFFFF;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .nav-link {
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #0077B6;
+        }
+        .active-btn {
+            background-color: #0077B6 !important;
+            color: #FFFFFF !important;
+        }
+        .btn-inactive {
+            background-color: #FFFFFF;
+            color: #0077B6;
+            border: 1px solid #0077B6;
+        }
+        .action-card {
+            border-left: 4px solid #0077B6;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <h1 class="text-xl md:text-2xl font-bold text-gray-800">Investire a Olbia 2025</h1>
+                </div>
+                <nav class="hidden md:flex md:space-x-8">
+                    <a href="#mercato" class="nav-link text-gray-600 font-medium">Mercato</a>
+                    <a href="#prezzi" class="nav-link text-gray-600 font-medium">Prezzi & Occupazione</a>
+                    <a href="#calendario" class="nav-link text-gray-600 font-medium">Opportunità</a>
+                    <a href="#strategia" class="nav-link text-gray-600 font-medium">Strategia</a>
+                    <a href="#piano" class="nav-link text-gray-600 font-medium">Piano d'Azione</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+        
+        <section class="text-center mb-12 md:mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-2">Dashboard per l'Investitore Immobiliare</h2>
+            <p class="text-lg text-gray-600 max-w-3xl mx-auto">Un'analisi interattiva del mercato turistico di Olbia per massimizzare il rendimento degli affitti brevi nel 2025.</p>
+        </section>
+
+        <section id="kpi" class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-12 md:mb-16">
+            <div class="metric-card p-6 text-center">
+                <h3 class="text-4xl font-bold text-[#0077B6]">~450k</h3>
+                <p class="text-gray-500 mt-1">Arrivi Turistici Stimati (Area di Olbia)</p>
+            </div>
+            <div class="metric-card p-6 text-center">
+                <h3 class="text-4xl font-bold text-[#0077B6]">+90%</h3>
+                <p class="text-gray-500 mt-1">Occupazione Media (Alta Stagione)</p>
+            </div>
+            <div class="metric-card p-6 text-center">
+                <h3 class="text-4xl font-bold text-[#0077B6]">195€</h3>
+                <p class="text-gray-500 mt-1">Prezzo Medio/Notte Stimato (Trilocale)</p>
+            </div>
+        </section>
+
+        <section id="mercato" class="py-12 md:py-16 bg-white rounded-lg shadow-lg mb-16">
+            <div class="text-center mb-12 px-4">
+                <h2 class="text-3xl font-bold text-gray-900">Mercato in Sintesi</h2>
+                <p class="mt-2 text-gray-600 max-w-2xl mx-auto">Questa sezione analizza i flussi turistici, la loro stagionalità e provenienza, offrendo una visione d'insieme della domanda a Olbia. I dati mostrano una forte concentrazione estiva, ma anche un crescente potenziale nelle stagioni intermedie.</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center px-6">
+                <div class="w-full">
+                    <h3 class="text-xl font-semibold text-center mb-4 text-gray-700">Stagionalità: Arrivi Mensili Stimati 2025</h3>
+                    <div class="chart-container h-64 md:h-96">
+                        <canvas id="seasonalityChart"></canvas>
+                    </div>
+                </div>
+                <div class="w-full">
+                    <h3 class="text-xl font-semibold text-center mb-4 text-gray-700">Provenienza Turisti (Presenze)</h3>
+                    <div class="chart-container h-64 md:h-96">
+                        <canvas id="provenanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="prezzi" class="py-12 md:py-16 mb-16">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900">Prezzi e Occupazione per Tipologia</h2>
+                <p class="mt-2 text-gray-600 max-w-2xl mx-auto">Seleziona una tipologia di immobile per visualizzare i prezzi medi per notte e i tassi di occupazione stimati per l'alta, media e bassa stagione. Questi dati sono fondamentali per calcolare il potenziale rendimento del tuo investimento.</p>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2 md:gap-4 mb-8" id="propertyTypeSelector">
+                <button data-type="bilocale" class="property-type-btn active-btn text-sm md:text-base font-semibold py-2 px-4 rounded-full shadow-sm transition-all duration-300">Bilocale</button>
+                <button data-type="trilocale" class="property-type-btn btn-inactive text-sm md:text-base font-semibold py-2 px-4 rounded-full shadow-sm transition-all duration-300">Trilocale</button>
+                <button data-type="quadrilocale" class="property-type-btn btn-inactive text-sm md:text-base font-semibold py-2 px-4 rounded-full shadow-sm transition-all duration-300">Quadrilocale</button>
+                <button data-type="villa" class="property-type-btn btn-inactive text-sm md:text-base font-semibold py-2 px-4 rounded-full shadow-sm transition-all duration-300">Villa</button>
+            </div>
+
+            <div id="pricing-details" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+            </div>
+        </section>
+        
+        <section id="calendario" class="py-12 md:py-16 bg-white rounded-lg shadow-lg mb-16">
+            <div class="text-center mb-12 px-4">
+                <h2 class="text-3xl font-bold text-gray-900">Calendario Opportunità 2025</h2>
+                <p class="mt-2 text-gray-600 max-w-2xl mx-auto">Identifica i periodi di alta domanda al di fuori del picco estivo. Eventi, festività e ponti rappresentano occasioni chiave per massimizzare l'occupazione e applicare strategie di prezzo dinamiche.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-6">
+                <div class="metric-card p-6">
+                    <p class="font-bold text-lg text-[#0077B6]">Aprile</p>
+                    <p class="font-semibold">Pasqua e Ponti di Primavera</p>
+                    <p class="text-sm text-gray-600">20 Aprile (Pasqua), 25 Aprile. Prime fughe al mare, target coppie e famiglie.</p>
+                </div>
+                <div class="metric-card p-6">
+                    <p class="font-bold text-lg text-[#0077B6]">Maggio</p>
+                    <p class="font-semibold">Festa di San Simplicio & 1° Maggio</p>
+                    <p class="text-sm text-gray-600">Festa patronale (15 Maggio) che attira turismo locale e religioso. Inizio stagione per il turismo europeo.</p>
+                </div>
+                <div class="metric-card p-6">
+                    <p class="font-bold text-lg text-[#0077B6]">Giugno</p>
+                    <p class="font-semibold">Rally Italia Sardegna</p>
+                    <p class="text-sm text-gray-600">Evento di caratura mondiale che genera altissima domanda per alloggi in tutta la Gallura. Prezzi al picco.</p>
+                </div>
+                <div class="metric-card p-6">
+                    <p class="font-bold text-lg text-[#0077B6]">Luglio - Agosto</p>
+                    <p class="font-semibold">Altissima Stagione</p>
+                    <p class="text-sm text-gray-600">Picco assoluto di domanda. Target famiglie e turismo internazionale. Occupazione vicina al 100%.</p>
+                </div>
+                 <div class="metric-card p-6">
+                    <p class="font-bold text-lg text-[#0077B6]">Settembre</p>
+                    <p class="font-semibold">Fine Estate e Turismo Esperienziale</p>
+                    <p class="text-sm text-gray-600">Clima ideale. Target coppie, turismo sportivo (trekking, bike) e stranieri che cercano tranquillità.</p>
+                </div>
+                <div class="metric-card p-6">
+                    <p class="font-bold text-lg text-[#0077B6]">Dicembre</p>
+                    <p class="font-semibold">Capodanno</p>
+                    <p class="text-sm text-gray-600">Breve picco di domanda per eventi e concerti in città. Opportunità per soggiorni di 2-3 notti.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="strategia" class="py-12 md:py-16">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900">Analisi Strategica per l'Investitore</h2>
+                <p class="mt-2 text-gray-600 max-w-2xl mx-auto">Sulla base dei dati, ecco le raccomandazioni strategiche per entrare con successo nel mercato di Olbia, identificando i segmenti più redditizi e le mosse per differenziarsi dalla concorrenza.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="font-bold text-xl mb-3 text-gray-800">Target più Profittevole</h3>
+                    <ul class="space-y-3 text-gray-600">
+                        <li class="flex items-start"><span class="text-[#0077B6] font-bold mr-2">✔</span> <strong>Famiglie (35-55 anni):</strong> Alta capacità di spesa, cercano comfort, spazi e servizi. Periodo: Giugno-Agosto.</li>
+                        <li class="flex items-start"><span class="text-[#0077B6] font-bold mr-2">✔</span> <strong>Coppie Internazionali (30-60 anni):</strong> Provenienza DE, CH, UK. Cercano esperienze autentiche, enogastronomia e relax. Periodo: Maggio-Giugno e Settembre.</li>
+                        <li class="flex items-start"><span class="text-[#0077B6] font-bold mr-2">✔</span> <strong>Gruppi di amici (25-40 anni):</strong> Interessati a ville con piscina e vicinanza alla vita notturna della Costa Smeralda. Periodo: Luglio-Agosto.</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="font-bold text-xl mb-3 text-gray-800">Immobili più Interessanti</h3>
+                     <ul class="space-y-3 text-gray-600">
+                        <li class="flex items-start"><span class="text-[#0077B6] font-bold mr-2">✔</span> <strong>Trilocali con Spazio Esterno:</strong> Il miglior compromesso tra costo d'investimento e ricavo. Ideali per famiglie. Terrazza o giardino sono un must.</li>
+                        <li class="flex items-start"><span class="text-[#0077B6] font-bold mr-2">✔</span> <strong>Ville con Piscina:</strong> Segmento premium. Alta redditività ma investimento iniziale maggiore. Essenziale per attrarre gruppi e famiglie alto-spendenti.</li>
+                        <li class="flex items-start"><span class="text-[#0077B6] font-bold mr-2">✔</span> <strong>Bilocali Ristrutturati in centro:</strong> Perfetti per coppie e per intercettare la domanda dei ponti e dei weekend. Minor gestione, buona occupazione.</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="font-bold text-xl mb-3 text-gray-800">Punti Differenzianti</h3>
+                    <ul class="space-y-3 text-gray-600">
+                        <li class="flex items-start"><span class="text-[#0077B6] font-bold mr-2">✔</span> <strong>Servizi "Concierge":</strong> Offrire pacchetti esperienza (gite in barca, degustazioni, noleggio e-bike) in collaborazione con operatori locali.</li>
+                        <li class="flex items-start"><span class="text-[#0077B6] font-bold mr-2">✔</span> <strong>Smart Home & Check-in:</strong> Self check-in 24/7, Wi-Fi Fibra, Smart TV con account streaming sono ormai standard attesi dal target internazionale.</li>
+                         <li class="flex items-start"><span class="text-[#0077B6] font-bold mr-2">✔</span> <strong>Qualità del "Welcome Kit":</strong> Un cesto di benvenuto con prodotti tipici sardi (vino, dolci, formaggio) lascia un ricordo indelebile e genera recensioni positive.</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="font-bold text-xl mb-3 text-gray-800">Canali di Acquisizione Clienti</h3>
+                    <ul class="space-y-3 text-gray-600">
+                        <li class="flex items-start"><span class="text-[#0077B6] font-bold mr-2">✔</span> <strong>OTA Principali:</strong> Airbnb e Booking.com sono imprescindibili per la visibilità internazionale. Curare al massimo foto e descrizioni.</li>
+                        <li class="flex items-start"><span class="text-[#0077B6] font-bold mr-2">✔</span> <strong>Sito Web Diretto e Social Media:</strong> Creare un brand personale per disintermediare, fidelizzare i clienti e mostrare le esperienze offerte (Instagram e Facebook).</li>
+                        <li class="flex items-start"><span class="text-[#0077B6] font-bold mr-2">✔</span> <strong>Collaborazioni Locali:</strong> Partnership con agenzie di noleggio auto, ristoranti e tour operator per offrire pacchetti completi e ottenere visibilità reciproca.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="piano" class="py-12 md:py-16">
+             <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900">Piano d'Azione Pratico</h2>
+                <p class="mt-2 text-gray-600 max-w-2xl mx-auto">Riassumiamo la strategia in 4 mosse chiave per entrare nel mercato di Olbia come investitore e massimizzare la redditività fin dal primo anno.</p>
+            </div>
+            <div class="space-y-6 max-w-4xl mx-auto">
+                <div class="action-card bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300">
+                    <h3 class="font-bold text-xl text-gray-800 mb-2">1. Selezione dell'Immobile Target</h3>
+                    <p class="text-gray-600">Concentra la ricerca su <strong>trilocali (60-75mq)</strong> con terrazzo abitabile o piccolo giardino nelle zone semi-centrali di Olbia o nelle immediate vicinanze delle spiagge più note (es. Pittulongu). Questo asset offre il miglior equilibrio rischio/rendimento.</p>
+                </div>
+                 <div class="action-card bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300">
+                    <h3 class="font-bold text-xl text-gray-800 mb-2">2. Allestimento e Posizionamento Premium</h3>
+                    <p class="text-gray-600">Investi in un arredamento moderno e funzionale, Wi-Fi performante e climatizzazione in ogni ambiente. Realizza un servizio fotografico professionale che esalti gli spazi e la luce. Posizionati nella fascia alta del mercato per la tua tipologia per giustificare un prezzo premium.</p>
+                </div>
+                 <div class="action-card bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300">
+                    <h3 class="font-bold text-xl text-gray-800 mb-2">3. Strategia di Prezzo Dinamica e Canali Multipli</h3>
+                    <p class="text-gray-600">Utilizza un channel manager per sincronizzare i calendari su Airbnb, Booking.com e il tuo sito diretto. Imposta prezzi base e poi crea regole per aumentarli durante eventi chiave (Rally, Ferragosto) e ponti. Offri sconti per soggiorni settimanali nelle stagioni intermedie.</p>
+                </div>
+                 <div class="action-card bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300">
+                    <h3 class="font-bold text-xl text-gray-800 mb-2">4. Creazione di un Ecosistema di Servizi</h3>
+                    <p class="text-gray-600">Stringi accordi con 2-3 partner locali (es. noleggio gommoni, agriturismo, cantina vinicola) per offrire pacchetti esclusivi ai tuoi ospiti. Promuovi queste esperienze sui social e nel materiale di benvenuto. Questo non solo aumenta i guadagni, ma crea un vantaggio competitivo difficile da replicare.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-16">
+        <div class="container mx-auto px-8 py-6 text-center">
+            <p>&copy; 2025 Analisi di Mercato per Investitori. Tutti i dati sono stime basate su analisi di mercato e trend attuali.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const seasonalityData = {
+                labels: ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'],
+                datasets: [{
+                    label: 'Arrivi Stimati',
+                    data: [5000, 4500, 8000, 18000, 35000, 75000, 120000, 150000, 65000, 22000, 8000, 9500],
+                    backgroundColor: 'rgba(0, 119, 182, 0.6)',
+                    borderColor: 'rgba(0, 119, 182, 1)',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            };
+
+            const seasonalityCtx = document.getElementById('seasonalityChart').getContext('2d');
+            new Chart(seasonalityCtx, {
+                type: 'bar',
+                data: seasonalityData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Arrivi: ' + context.parsed.y;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value / 1000 + 'k';
+                                }
+                            }
+                        },
+                         x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            const provenanceData = {
+                labels: ['Italia', 'Germania', 'Francia', 'Svizzera', 'UK', 'Altro'],
+                datasets: [{
+                    label: 'Provenienza Turisti',
+                    data: [45, 20, 12, 8, 5, 10],
+                    backgroundColor: [
+                        'rgba(0, 119, 182, 0.7)',
+                        'rgba(0, 180, 216, 0.7)',
+                        'rgba(144, 224, 239, 0.7)',
+                        'rgba(173, 232, 244, 0.7)',
+                        'rgba(202, 240, 248, 0.7)',
+                        'rgba(210, 210, 210, 0.7)'
+                    ],
+                    borderColor: '#FFFFFF',
+                    borderWidth: 2
+                }]
+            };
+
+            const provenanceCtx = document.getElementById('provenanceChart').getContext('2d');
+            new Chart(provenanceCtx, {
+                type: 'doughnut',
+                data: provenanceData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        tooltip: {
+                             callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const pricingData = {
+                bilocale: {
+                    high: { price: "150-250€", occupancy: "90%" },
+                    mid: { price: "80-140€", occupancy: "60%" },
+                    low: { price: "50-70€", occupancy: "25%" }
+                },
+                trilocale: {
+                    high: { price: "200-350€", occupancy: "95%" },
+                    mid: { price: "120-180€", occupancy: "65%" },
+                    low: { price: "70-100€", occupancy: "20%" }
+                },
+                quadrilocale: {
+                    high: { price: "300-500€", occupancy: "95%" },
+                    mid: { price: "180-250€", occupancy: "60%" },
+                    low: { price: "100-140€", occupancy: "15%" }
+                },
+                villa: {
+                    high: { price: "500-1500€+", occupancy: "98%" },
+                    mid: { price: "300-600€", occupancy: "55%" },
+                    low: { price: "150-250€", occupancy: "15%" }
+                }
+            };
+            
+            const pricingContainer = document.getElementById('pricing-details');
+            const propertyButtons = document.querySelectorAll('.property-type-btn');
+
+            function updatePricingView(propertyType) {
+                const data = pricingData[propertyType];
+                pricingContainer.innerHTML = `
+                    <div class="metric-card p-6">
+                        <p class="font-semibold text-lg text-gray-700 mb-2">Alta Stagione (Lug-Ago)</p>
+                        <p class="text-3xl font-bold text-[#0077B6]">${data.high.price}</p>
+                        <p class="text-gray-500 mt-1">Occupazione: <span class="font-semibold">${data.high.occupancy}</span></p>
+                    </div>
+                    <div class="metric-card p-6">
+                        <p class="font-semibold text-lg text-gray-700 mb-2">Media Stagione (Giu, Set)</p>
+                        <p class="text-3xl font-bold text-[#0077B6]">${data.mid.price}</p>
+                        <p class="text-gray-500 mt-1">Occupazione: <span class="font-semibold">${data.mid.occupancy}</span></p>
+                    </div>
+                    <div class="metric-card p-6 sm:col-span-2 lg:col-span-1">
+                        <p class="font-semibold text-lg text-gray-700 mb-2">Bassa Stagione</p>
+                        <p class="text-3xl font-bold text-[#0077B6]">${data.low.price}</p>
+                        <p class="text-gray-500 mt-1">Occupazione: <span class="font-semibold">${data.low.occupancy}</span></p>
+                    </div>
+                `;
+            }
+            
+            propertyButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    propertyButtons.forEach(btn => {
+                        btn.classList.remove('active-btn');
+                        btn.classList.add('btn-inactive');
+                    });
+                    button.classList.add('active-btn');
+                    button.classList.remove('btn-inactive');
+                    updatePricingView(button.dataset.type);
+                });
+            });
+
+            updatePricingView('bilocale');
+        });
+    </script>
+</body>
+</html>
